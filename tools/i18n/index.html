@@ -1,0 +1,1630 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>i18n Editor</title>
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Berkeley+Mono:ital,wght@0,100..700;1,100..700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap");
+
+            :root {
+                --bg: #0d0d0d;
+                --surface: #141414;
+                --panel: #1a1a1a;
+                --border: #2a2a2a;
+                --border2: #333;
+                --text: #e8e4dc;
+                --muted: #666;
+                --muted2: #4a4a4a;
+                --accent: #e8a030;
+                --accent2: #c07020;
+                --green: #5ab870;
+                --red: #d05050;
+                --blue: #5090d0;
+                --row-hover: #1e1e1e;
+                --row-focus: #201e18;
+                --tree-w: 220px;
+            }
+
+            :root.light {
+                --bg: #f5f3ef;
+                --surface: #ece9e3;
+                --panel: #e4e0d8;
+                --border: #d0ccc4;
+                --border2: #bbb7af;
+                --text: #1a1814;
+                --muted: #888;
+                --muted2: #aaa;
+                --accent: #b86a00;
+                --accent2: #a05800;
+                --green: #2d7a3a;
+                --red: #b03030;
+                --blue: #2860a8;
+                --row-hover: #edeae4;
+                --row-focus: #f0ead8;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                background: var(--bg);
+                color: var(--text);
+                font-family: "Space Mono", monospace;
+                font-size: 13px;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+
+            /* ── TOPBAR ── */
+            #topbar {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 10px 16px;
+                border-bottom: 1px solid var(--border);
+                background: var(--surface);
+                flex-shrink: 0;
+                z-index: 10;
+            }
+            #topbar .logo {
+                font-family: "Berkeley Mono", monospace;
+                font-weight: 700;
+                font-size: 15px;
+                color: var(--accent);
+                letter-spacing: -0.5px;
+                flex-shrink: 0;
+            }
+            #topbar .logo span {
+                color: var(--muted);
+                font-weight: 400;
+            }
+
+            #dir-name {
+                font-family: "Berkeley Mono", monospace;
+                font-size: 12px;
+                color: var(--muted);
+                flex: 1;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            #dir-name .path {
+                color: var(--text);
+            }
+
+            .btn {
+                background: transparent;
+                border: 1px solid var(--border2);
+                color: var(--text);
+                font-family: "Space Mono", monospace;
+                font-size: 11px;
+                padding: 6px 12px;
+                cursor: pointer;
+                letter-spacing: 0.5px;
+                transition: all 0.15s;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .btn:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+            .btn.primary {
+                background: var(--accent);
+                border-color: var(--accent);
+                color: #000;
+                font-weight: 700;
+            }
+            .btn.primary:hover {
+                background: var(--accent2);
+                border-color: var(--accent2);
+            }
+            .btn.success {
+                border-color: var(--green);
+                color: var(--green);
+            }
+            .btn.success:hover {
+                background: var(--green);
+                color: #000;
+            }
+
+            #save-indicator {
+                font-size: 11px;
+                padding: 4px 10px;
+                transition: all 0.2s;
+            }
+            #save-indicator.saved {
+                color: var(--green);
+            }
+            #save-indicator.unsaved {
+                color: var(--accent);
+            }
+            #save-indicator.saving {
+                color: var(--muted);
+            }
+
+            /* ── BODY LAYOUT (sidebar + main) ── */
+            #body-wrap {
+                flex: 1;
+                display: flex;
+                overflow: hidden;
+            }
+
+            /* ── TREE SIDEBAR ── */
+            #sidebar {
+                width: var(--tree-w);
+                flex-shrink: 0;
+                border-right: 1px solid var(--border);
+                background: var(--surface);
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+
+            #sidebar-header {
+                padding: 8px 12px;
+                font-size: 10px;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+                color: var(--muted);
+                border-bottom: 1px solid var(--border);
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            #sidebar-header span {
+                flex: 1;
+            }
+            #collapse-all-btn {
+                background: none;
+                border: none;
+                cursor: pointer;
+                color: var(--muted2);
+                font-size: 11px;
+                padding: 2px 4px;
+                transition: color 0.15s;
+                font-family: "Space Mono", monospace;
+            }
+            #collapse-all-btn:hover {
+                color: var(--accent);
+            }
+
+            #tree-wrap {
+                flex: 1;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            #tree-wrap::-webkit-scrollbar {
+                width: 4px;
+            }
+            #tree-wrap::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            #tree-wrap::-webkit-scrollbar-thumb {
+                background: var(--border2);
+            }
+
+            .tree-node {
+                user-select: none;
+            }
+
+            .tree-row {
+                display: flex;
+                align-items: center;
+                gap: 0;
+                cursor: pointer;
+                padding: 5px 0;
+                padding-right: 8px;
+                transition: background 0.1s;
+                border-left: 2px solid transparent;
+            }
+            .tree-row:hover {
+                background: var(--row-hover);
+            }
+            .tree-row.selected {
+                background: var(--row-focus);
+                border-left-color: var(--accent);
+                color: var(--accent);
+            }
+            .tree-row.selected .tree-label {
+                color: var(--accent);
+            }
+            .tree-row.has-issues .tree-label::after {
+                content: " ●";
+                color: var(--red);
+                font-size: 8px;
+                vertical-align: super;
+            }
+
+            .tree-indent {
+                display: inline-block;
+                width: 16px;
+                flex-shrink: 0;
+            }
+            .tree-toggle {
+                width: 18px;
+                flex-shrink: 0;
+                text-align: center;
+                font-size: 10px;
+                color: var(--muted2);
+                transition: transform 0.15s;
+            }
+            .tree-toggle.open {
+                color: var(--muted);
+            }
+
+            .tree-icon {
+                width: 18px;
+                flex-shrink: 0;
+                text-align: center;
+                font-size: 11px;
+            }
+            .tree-label {
+                font-family: "Berkeley Mono", monospace;
+                font-size: 12px;
+                color: var(--text);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                flex: 1;
+            }
+            .tree-count {
+                font-size: 9px;
+                color: var(--muted2);
+                background: var(--border);
+                padding: 1px 5px;
+                flex-shrink: 0;
+            }
+
+            .tree-children {
+                overflow: hidden;
+            }
+            .tree-children.collapsed {
+                display: none;
+            }
+
+            /* ── MAIN PANEL ── */
+            #main {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+
+            /* ── TOOLBAR ── */
+            #toolbar {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 8px 16px;
+                border-bottom: 1px solid var(--border);
+                background: var(--panel);
+                flex-shrink: 0;
+            }
+
+            /* Breadcrumb */
+            #breadcrumb {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                font-family: "Berkeley Mono", monospace;
+                font-size: 12px;
+                flex: 1;
+                overflow: hidden;
+            }
+            .bc-seg {
+                cursor: pointer;
+                color: var(--blue);
+                white-space: nowrap;
+                transition: color 0.1s;
+            }
+            .bc-seg:hover {
+                color: var(--accent);
+            }
+            .bc-seg.current {
+                color: var(--text);
+                cursor: default;
+                font-weight: 700;
+            }
+            .bc-sep {
+                color: var(--muted2);
+                font-size: 11px;
+            }
+
+            #search-input {
+                background: var(--bg);
+                border: 1px solid var(--border2);
+                color: var(--text);
+                font-family: "Berkeley Mono", monospace;
+                font-size: 12px;
+                padding: 5px 10px;
+                outline: none;
+                width: 180px;
+                transition: border-color 0.15s;
+                flex-shrink: 0;
+            }
+            #search-input:focus {
+                border-color: var(--accent);
+            }
+            #search-input::placeholder {
+                color: var(--muted);
+            }
+
+            .filter-tab {
+                background: none;
+                border: 1px solid var(--border2);
+                color: var(--muted);
+                font-family: "Space Mono", monospace;
+                font-size: 10px;
+                padding: 4px 10px;
+                cursor: pointer;
+                letter-spacing: 0.5px;
+                transition: all 0.15s;
+                flex-shrink: 0;
+            }
+            .filter-tab.active {
+                background: var(--border2);
+                color: var(--text);
+            }
+            .filter-tab:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+
+            .toolbar-sep {
+                width: 1px;
+                height: 20px;
+                background: var(--border2);
+                margin: 0 2px;
+                flex-shrink: 0;
+            }
+            #key-count {
+                color: var(--muted);
+                font-size: 11px;
+                flex-shrink: 0;
+            }
+
+            /* ── COLUMN HEADERS ── */
+            #col-headers {
+                display: grid;
+                grid-template-columns: 36px 1fr 1fr 1fr 52px;
+                border-bottom: 1px solid var(--border2);
+                background: var(--surface);
+                flex-shrink: 0;
+            }
+            .col-header {
+                padding: 8px 12px;
+                font-size: 10px;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+                color: var(--muted);
+                border-right: 1px solid var(--border);
+            }
+            .col-header:last-child {
+                border-right: none;
+                text-align: center;
+            }
+
+            /* ── TABLE ── */
+            #table-wrap {
+                flex: 1;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            #table-wrap::-webkit-scrollbar {
+                width: 6px;
+            }
+            #table-wrap::-webkit-scrollbar-track {
+                background: var(--bg);
+            }
+            #table-wrap::-webkit-scrollbar-thumb {
+                background: var(--border2);
+            }
+            #table-wrap::-webkit-scrollbar-thumb:hover {
+                background: var(--muted);
+            }
+
+            .entry-row {
+                display: grid;
+                grid-template-columns: 36px 1fr 1fr 1fr 52px;
+                border-bottom: 1px solid var(--border);
+                transition: background 0.1s;
+                animation: rowIn 0.12s ease;
+            }
+            @keyframes rowIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-3px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            .entry-row:hover {
+                background: var(--row-hover);
+            }
+            .entry-row.focused {
+                background: var(--row-focus);
+            }
+            .entry-row.has-empty {
+                border-left: 2px solid var(--red);
+            }
+
+            .cell {
+                padding: 0;
+                border-right: 1px solid var(--border);
+                position: relative;
+            }
+            .cell:last-child {
+                border-right: none;
+            }
+
+            .row-num {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--muted2);
+                font-size: 10px;
+                font-family: "Berkeley Mono", monospace;
+            }
+
+            .cell-input {
+                width: 100%;
+                height: 100%;
+                min-height: 38px;
+                background: transparent;
+                border: none;
+                color: var(--text);
+                font-family: "Berkeley Mono", monospace;
+                font-size: 12px;
+                padding: 10px 12px;
+                outline: none;
+                resize: none;
+                line-height: 1.5;
+            }
+            .cell-input:focus {
+                background: var(--row-focus);
+            }
+            .cell-input.key-cell {
+                color: var(--blue);
+            }
+            .cell-input.key-cell:focus {
+                color: var(--accent);
+            }
+            .cell-input.is-empty {
+                color: var(--red);
+                font-style: italic;
+            }
+            .cell-input.is-empty::placeholder {
+                color: var(--red);
+                opacity: 0.6;
+            }
+
+            .cell-actions {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .icon-btn {
+                background: none;
+                border: none;
+                cursor: pointer;
+                color: var(--muted2);
+                padding: 6px;
+                font-size: 13px;
+                line-height: 1;
+                transition: color 0.15s;
+            }
+            .icon-btn:hover {
+                color: var(--red);
+            }
+
+            /* ── EMPTY NAMESPACE ── */
+            #ns-empty {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 14px;
+                color: var(--muted);
+                display: none;
+            }
+            #ns-empty .glyph {
+                font-size: 40px;
+                opacity: 0.15;
+                font-family: "Berkeley Mono", monospace;
+            }
+            #ns-empty p {
+                font-family: "Berkeley Mono", monospace;
+                font-size: 12px;
+                text-align: center;
+                line-height: 2;
+            }
+
+            /* ── EMPTY / LANDING STATE ── */
+            #empty-state {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 20px;
+                color: var(--muted);
+                user-select: none;
+            }
+            #empty-state .glyph {
+                font-size: 56px;
+                opacity: 0.15;
+                font-family: "Berkeley Mono", monospace;
+            }
+            #empty-state p {
+                font-family: "Berkeley Mono", monospace;
+                font-size: 13px;
+                text-align: center;
+                line-height: 2;
+                color: var(--muted);
+            }
+            #empty-state .hint {
+                font-size: 11px;
+                color: var(--muted2);
+            }
+
+            /* ── ADD ROW ── */
+            #add-row {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 8px 16px;
+                border-top: 1px solid var(--border);
+                background: var(--panel);
+                flex-shrink: 0;
+            }
+            #add-prefix {
+                font-family: "Berkeley Mono", monospace;
+                font-size: 12px;
+                color: var(--muted);
+                white-space: nowrap;
+                flex-shrink: 0;
+                max-width: 160px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            #new-key,
+            #new-en,
+            #new-de {
+                background: var(--bg);
+                border: 1px solid var(--border2);
+                color: var(--text);
+                font-family: "Berkeley Mono", monospace;
+                font-size: 12px;
+                padding: 6px 10px;
+                outline: none;
+                transition: border-color 0.15s;
+                min-width: 0;
+            }
+            #new-key {
+                width: 160px;
+                color: var(--blue);
+                flex-shrink: 0;
+            }
+            #new-en,
+            #new-de {
+                flex: 1;
+            }
+            #new-key:focus,
+            #new-en:focus,
+            #new-de:focus {
+                border-color: var(--accent);
+            }
+            #new-key::placeholder,
+            #new-en::placeholder,
+            #new-de::placeholder {
+                color: var(--muted2);
+            }
+
+            /* ── BOTTOMBAR ── */
+            #bottombar {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 5px 16px;
+                border-top: 1px solid var(--border);
+                background: var(--surface);
+                flex-shrink: 0;
+                font-size: 11px;
+            }
+            .tag {
+                padding: 2px 8px;
+                font-size: 10px;
+                letter-spacing: 0.3px;
+                border: 1px solid var(--border2);
+                color: var(--muted);
+            }
+            .tag.green {
+                border-color: #2a4a2e;
+                background: #131f15;
+                color: var(--green);
+            }
+            .tag.red {
+                border-color: #4a2a2a;
+                background: #1f1313;
+                color: var(--red);
+            }
+            :root.light .tag.green {
+                border-color: #a0d0a8;
+                background: #e8f5ea;
+            }
+            :root.light .tag.red {
+                border-color: #d0a0a0;
+                background: #f5e8e8;
+            }
+            #keys-hint {
+                margin-left: auto;
+                color: var(--muted2);
+                font-size: 10px;
+            }
+            kbd {
+                background: var(--border);
+                padding: 1px 5px;
+                font-family: inherit;
+                font-size: 10px;
+            }
+
+            /* ── NOTIFICATION ── */
+            #notif {
+                position: fixed;
+                bottom: 56px;
+                right: 20px;
+                background: var(--surface);
+                border: 1px solid var(--border2);
+                padding: 8px 14px;
+                font-family: "Berkeley Mono", monospace;
+                font-size: 12px;
+                z-index: 200;
+                opacity: 0;
+                transform: translateY(6px);
+                transition: all 0.18s;
+                pointer-events: none;
+            }
+            #notif.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            #notif.success {
+                border-left: 3px solid var(--green);
+                color: var(--green);
+            }
+            #notif.error {
+                border-left: 3px solid var(--red);
+                color: var(--red);
+            }
+            #notif.info {
+                border-left: 3px solid var(--accent);
+                color: var(--accent);
+            }
+        </style>
+    </head>
+    <body>
+        <!-- TOP BAR -->
+        <div id="topbar">
+            <div class="logo">i18n<span>/edit</span></div>
+            <div id="dir-name">no folder open</div>
+            <div id="save-indicator"></div>
+            <button
+                class="btn"
+                id="reload-btn"
+                onclick="reloadFiles()"
+                style="display: none"
+            >
+                RELOAD
+            </button>
+            <button
+                class="btn success"
+                id="save-btn"
+                onclick="saveFiles()"
+                style="display: none"
+            >
+                SAVE ⌘S
+            </button>
+            <button class="btn primary" onclick="openFolder()">
+                OPEN FOLDER
+            </button>
+            <button
+                class="btn"
+                id="theme-btn"
+                onclick="toggleTheme()"
+                title="Toggle light/dark"
+            >
+                ◐
+            </button>
+        </div>
+
+        <!-- BODY -->
+        <div id="body-wrap">
+            <!-- SIDEBAR TREE -->
+            <div id="sidebar" style="display: none">
+                <div id="sidebar-header">
+                    <span>Namespaces</span>
+                    <button
+                        id="collapse-all-btn"
+                        onclick="collapseAll()"
+                        title="Collapse all"
+                    >
+                        ⊟
+                    </button>
+                </div>
+                <div id="tree-wrap">
+                    <div id="tree-root"></div>
+                </div>
+            </div>
+
+            <!-- MAIN -->
+            <div id="main">
+                <!-- TOOLBAR -->
+                <div id="toolbar" style="display: none">
+                    <div id="breadcrumb"></div>
+                    <input
+                        id="search-input"
+                        type="text"
+                        placeholder="search…"
+                        oninput="filterRows()"
+                    />
+                    <button
+                        class="filter-tab active"
+                        onclick="setFilter('all', this)"
+                    >
+                        ALL
+                    </button>
+                    <button
+                        class="filter-tab"
+                        onclick="setFilter('empty', this)"
+                    >
+                        EMPTY
+                    </button>
+                    <div class="toolbar-sep"></div>
+                    <div id="key-count"></div>
+                </div>
+
+                <!-- COL HEADERS -->
+                <div id="col-headers" style="display: none">
+                    <div class="col-header">#</div>
+                    <div class="col-header">KEY (leaf)</div>
+                    <div class="col-header">🇬🇧 EN — English</div>
+                    <div class="col-header">🇩🇪 DE — Deutsch</div>
+                    <div class="col-header" style="text-align: center">DEL</div>
+                </div>
+
+                <!-- TABLE -->
+                <div id="table-wrap" style="display: none">
+                    <div id="table-body"></div>
+                    <div id="ns-empty">
+                        <div class="glyph">{ }</div>
+                        <p>No keys here yet.<br />Use the add bar below.</p>
+                    </div>
+                </div>
+
+                <!-- EMPTY / LANDING -->
+                <div id="empty-state">
+                    <div class="glyph">{ }</div>
+                    <p>
+                        Open the folder that contains<br /><strong
+                            style="color: var(--text)"
+                            >en.json</strong
+                        >
+                        and <strong style="color: var(--text)">de.json</strong>
+                    </p>
+                    <p class="hint">
+                        Uses the File System Access API — changes save directly
+                        to disk
+                    </p>
+                    <button
+                        class="btn primary"
+                        style="padding: 10px 24px; font-size: 13px"
+                        onclick="openFolder()"
+                    >
+                        OPEN FOLDER
+                    </button>
+                </div>
+
+                <!-- ADD ROW -->
+                <div id="add-row" style="display: none">
+                    <span id="add-prefix"></span>
+                    <input id="new-key" type="text" placeholder="leaf.key" />
+                    <input
+                        id="new-en"
+                        type="text"
+                        placeholder="English value"
+                    />
+                    <input
+                        id="new-de"
+                        type="text"
+                        placeholder="Deutscher Wert"
+                    />
+                    <button class="btn primary" onclick="addEntry()">
+                        + ADD
+                    </button>
+                </div>
+
+                <!-- BOTTOM BAR -->
+                <div id="bottombar" style="display: none">
+                    <span id="stat-total" class="tag">—</span>
+                    <span id="stat-ok" class="tag green">—</span>
+                    <span id="stat-empty" class="tag red">—</span>
+                    <span id="keys-hint">
+                        <kbd>TAB</kbd> move &nbsp; <kbd>↵</kbd> next row &nbsp;
+                        <kbd>↑↓</kbd> navigate &nbsp; <kbd>⌘S</kbd> save
+                    </span>
+                </div>
+            </div>
+            <!-- /main -->
+        </div>
+        <!-- /body-wrap -->
+
+        <!-- NOTIFICATION -->
+        <div id="notif"></div>
+
+        <script>
+            // ─────────────────────────────────────────────── STATE ──
+            let entries = []; // [{id, key, en, de}]
+            let nextId = 1;
+            let dirHandle = null;
+            let enHandle = null;
+            let deHandle = null;
+            let dirty = false;
+            let saveTimer = null;
+            let activeFilter = "all";
+            let searchTerm = "";
+            let selectedPath = ""; // current namespace prefix ('' = root)
+            let treeExpanded = {}; // path -> bool
+
+            const FIELDS = ["key", "en", "de"];
+
+            // ─────────────────────────────────── FLATTEN / UNFLATTEN ──
+            function flatten(obj, prefix = "") {
+                const out = {};
+                for (const [k, v] of Object.entries(obj)) {
+                    const key = prefix ? `${prefix}.${k}` : k;
+                    if (
+                        v !== null &&
+                        typeof v === "object" &&
+                        !Array.isArray(v)
+                    ) {
+                        Object.assign(out, flatten(v, key));
+                    } else {
+                        out[key] = v === null ? "" : String(v);
+                    }
+                }
+                return out;
+            }
+
+            function unflatten(flat) {
+                const out = {};
+                for (const [dotKey, val] of Object.entries(flat)) {
+                    const parts = dotKey.split(".");
+                    let cur = out;
+                    for (let i = 0; i < parts.length - 1; i++) {
+                        if (
+                            typeof cur[parts[i]] !== "object" ||
+                            cur[parts[i]] === null
+                        )
+                            cur[parts[i]] = {};
+                        cur = cur[parts[i]];
+                    }
+                    cur[parts[parts.length - 1]] = val;
+                }
+                return out;
+            }
+
+            function mergeKeys(enFlat, deFlat) {
+                const allKeys = [
+                    ...new Set([
+                        ...Object.keys(enFlat),
+                        ...Object.keys(deFlat),
+                    ]),
+                ];
+                return allKeys.map((k) => ({
+                    id: nextId++,
+                    key: k,
+                    en: enFlat[k] !== undefined ? enFlat[k] : "",
+                    de: deFlat[k] !== undefined ? deFlat[k] : "",
+                }));
+            }
+
+            // ─────────────────────────────────────── OPEN / LOAD ──
+            async function openFolder() {
+                if (!window.showDirectoryPicker) {
+                    alert(
+                        "Your browser does not support the File System Access API.\nUse Chrome or Edge 86+.",
+                    );
+                    return;
+                }
+                try {
+                    dirHandle = await window.showDirectoryPicker({
+                        mode: "readwrite",
+                    });
+                    await loadFromDir();
+                } catch (e) {
+                    if (e.name !== "AbortError")
+                        notify("Could not open folder: " + e.message, "error");
+                }
+            }
+
+            async function loadFromDir() {
+                try {
+                    enHandle = await dirHandle.getFileHandle("en.json");
+                    deHandle = await dirHandle.getFileHandle("de.json");
+                } catch (e) {
+                    notify(
+                        "en.json or de.json not found in that folder",
+                        "error",
+                    );
+                    return;
+                }
+                const enText = await (await enHandle.getFile()).text();
+                const deText = await (await deHandle.getFile()).text();
+                let enObj, deObj;
+                try {
+                    enObj = JSON.parse(enText);
+                } catch (e) {
+                    notify("en.json parse error: " + e.message, "error");
+                    return;
+                }
+                try {
+                    deObj = JSON.parse(deText);
+                } catch (e) {
+                    notify("de.json parse error: " + e.message, "error");
+                    return;
+                }
+
+                nextId = 1;
+                entries = mergeKeys(flatten(enObj), flatten(deObj));
+                dirty = false;
+                selectedPath = "";
+                treeExpanded = {};
+
+                showEditor();
+                renderTree();
+                renderTable();
+                setDirName(dirHandle.name);
+                setSaved();
+                notify(
+                    `Loaded ${entries.length} keys from ${dirHandle.name}`,
+                    "success",
+                );
+            }
+
+            async function reloadFiles() {
+                if (!dirHandle) return;
+                if (
+                    dirty &&
+                    !confirm("You have unsaved changes. Reload anyway?")
+                )
+                    return;
+                await loadFromDir();
+            }
+
+            // ─────────────────────────────────────────────── SAVE ──
+            async function saveFiles() {
+                if (!enHandle || !deHandle) {
+                    notify("No files open", "error");
+                    return;
+                }
+                setSaving();
+                try {
+                    await writeHandle(enHandle, buildJson("en"));
+                    await writeHandle(deHandle, buildJson("de"));
+                    dirty = false;
+                    setSaved();
+                    notify("Saved", "success");
+                } catch (e) {
+                    notify("Save failed: " + e.message, "error");
+                    setSaveIndicator("unsaved", "● unsaved");
+                }
+            }
+
+            async function writeHandle(handle, content) {
+                const w = await handle.createWritable();
+                await w.write(content);
+                await w.close();
+            }
+
+            function buildJson(lang) {
+                const flat = {};
+                entries.forEach((e) => {
+                    if (e.key.trim()) flat[e.key.trim()] = e[lang];
+                });
+                return JSON.stringify(unflatten(flat), null, 2);
+            }
+
+            function scheduleSave() {
+                dirty = true;
+                setSaveIndicator("unsaved", "● unsaved");
+                clearTimeout(saveTimer);
+                saveTimer = setTimeout(() => saveFiles(), 1500);
+            }
+
+            function setSaved() {
+                setSaveIndicator("saved", "✓ saved");
+            }
+            function setSaving() {
+                setSaveIndicator("saving", "… saving");
+            }
+            function setSaveIndicator(cls, text) {
+                const el = document.getElementById("save-indicator");
+                el.className = cls;
+                el.textContent = text;
+            }
+
+            // ─────────────────────────────────────────── SHOW EDITOR ──
+            function showEditor() {
+                document.getElementById("empty-state").style.display = "none";
+                document.getElementById("sidebar").style.display = "flex";
+                document.getElementById("toolbar").style.display = "flex";
+                document.getElementById("col-headers").style.display = "grid";
+                document.getElementById("table-wrap").style.display = "flex";
+                document.getElementById("table-wrap").style.flexDirection =
+                    "column";
+                document.getElementById("add-row").style.display = "flex";
+                document.getElementById("bottombar").style.display = "flex";
+                document.getElementById("save-btn").style.display = "";
+                document.getElementById("reload-btn").style.display = "";
+            }
+
+            function setDirName(name) {
+                document.getElementById("dir-name").innerHTML =
+                    `<span class="path">${escHtml(name)}/</span>en.json &amp; de.json`;
+            }
+
+            // ──────────────────────────────────────────── TREE ──
+            // Build a nested namespace tree from flat entries
+            function buildTree() {
+                const root = {};
+                entries.forEach((e) => {
+                    const parts = e.key.split(".");
+                    if (parts.length < 2) return; // leaf at root level, skip namespace
+                    let node = root;
+                    for (let i = 0; i < parts.length - 1; i++) {
+                        if (!node[parts[i]]) node[parts[i]] = {};
+                        node = node[parts[i]];
+                    }
+                });
+                return root;
+            }
+
+            // Count direct leaf entries under a prefix (non-recursive)
+            function countLeaves(prefix) {
+                const p = prefix ? prefix + "." : "";
+                return entries.filter((e) => {
+                    if (prefix === "") return !e.key.includes(".");
+                    if (!e.key.startsWith(p)) return false;
+                    const rest = e.key.slice(p.length);
+                    return !rest.includes(".");
+                }).length;
+            }
+
+            // Count all entries under a prefix (recursive)
+            function countAll(prefix) {
+                if (!prefix) return entries.length;
+                const p = prefix + ".";
+                return entries.filter(
+                    (e) => e.key === prefix || e.key.startsWith(p),
+                ).length;
+            }
+
+            function hasIssues(prefix) {
+                if (!prefix) return entries.some((e) => !e.en || !e.de);
+                const p = prefix + ".";
+                return entries.some(
+                    (e) =>
+                        (e.key === prefix || e.key.startsWith(p)) &&
+                        (!e.en || !e.de),
+                );
+            }
+
+            function renderTree() {
+                const treeObj = buildTree();
+                const root = document.getElementById("tree-root");
+                root.innerHTML = "";
+
+                // "All" root node
+                const allRow = makeTreeRow(
+                    "",
+                    "/",
+                    0,
+                    false,
+                    entries.length,
+                    hasIssues(""),
+                );
+                root.appendChild(allRow);
+
+                function renderInto(node, depth, parentPath, container) {
+                    Object.keys(node)
+                        .sort()
+                        .forEach((k) => {
+                            const fullPath = parentPath
+                                ? parentPath + "." + k
+                                : k;
+                            const hasChildren = Object.keys(node[k]).length > 0;
+
+                            const wrapper = document.createElement("div");
+                            wrapper.className = "tree-node";
+                            wrapper.dataset.path = fullPath;
+
+                            wrapper.appendChild(
+                                makeTreeRow(
+                                    fullPath,
+                                    k,
+                                    depth,
+                                    hasChildren,
+                                    countAll(fullPath),
+                                    hasIssues(fullPath),
+                                ),
+                            );
+
+                            if (hasChildren) {
+                                const children = document.createElement("div");
+                                children.className =
+                                    "tree-children" +
+                                    (treeExpanded[fullPath]
+                                        ? ""
+                                        : " collapsed");
+                                children.id =
+                                    "tc-" + fullPath.replace(/\./g, "__");
+                                renderInto(
+                                    node[k],
+                                    depth + 1,
+                                    fullPath,
+                                    children,
+                                );
+                                wrapper.appendChild(children);
+                            }
+                            container.appendChild(wrapper);
+                        });
+                }
+
+                renderInto(treeObj, 0, "", root);
+                updateTreeSelection();
+            }
+
+            function makeTreeRow(
+                path,
+                label,
+                depth,
+                hasChildren,
+                count,
+                issues,
+            ) {
+                const row = document.createElement("div");
+                row.className = "tree-row" + (issues ? " has-issues" : "");
+                row.dataset.path = path;
+
+                // indent spacers
+                for (let i = 0; i < depth; i++) {
+                    const sp = document.createElement("span");
+                    sp.className = "tree-indent";
+                    row.appendChild(sp);
+                }
+
+                // toggle arrow
+                const tog = document.createElement("span");
+                tog.className =
+                    "tree-toggle" + (treeExpanded[path] ? " open" : "");
+                tog.textContent = hasChildren
+                    ? treeExpanded[path]
+                        ? "▾"
+                        : "▸"
+                    : " ";
+                row.appendChild(tog);
+
+                // icon
+                const icon = document.createElement("span");
+                icon.className = "tree-icon";
+                icon.textContent = path === "" ? "⊞" : hasChildren ? "◫" : "◻";
+                row.appendChild(icon);
+
+                // label
+                const lbl = document.createElement("span");
+                lbl.className = "tree-label";
+                lbl.textContent = label;
+                row.appendChild(lbl);
+
+                // count badge
+                const cnt = document.createElement("span");
+                cnt.className = "tree-count";
+                cnt.textContent = count;
+                row.appendChild(cnt);
+
+                row.addEventListener("click", (e) => {
+                    if (hasChildren) {
+                        e.stopPropagation();
+                        toggleTreeNode(path);
+                    }
+                    selectNamespace(path);
+                });
+
+                return row;
+            }
+
+            function toggleTreeNode(path) {
+                treeExpanded[path] = !treeExpanded[path];
+                const id = "tc-" + path.replace(/\./g, "__");
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle("collapsed", !treeExpanded[path]);
+                // update toggle arrow
+                const rows = document.querySelectorAll(
+                    `.tree-row[data-path="${path}"] .tree-toggle`,
+                );
+                rows.forEach((t) => {
+                    t.textContent = treeExpanded[path] ? "▾" : "▸";
+                    t.classList.toggle("open", treeExpanded[path]);
+                });
+            }
+
+            function collapseAll() {
+                treeExpanded = {};
+                renderTree();
+            }
+
+            function updateTreeSelection() {
+                document.querySelectorAll(".tree-row").forEach((r) => {
+                    r.classList.toggle(
+                        "selected",
+                        r.dataset.path === selectedPath,
+                    );
+                });
+            }
+
+            function selectNamespace(path) {
+                selectedPath = path;
+                updateTreeSelection();
+                renderTable();
+                updateAddPrefix();
+            }
+
+            // ──────────────────────────────────────────── BREADCRUMB ──
+            function renderBreadcrumb() {
+                const bc = document.getElementById("breadcrumb");
+                bc.innerHTML = "";
+
+                const append = (label, path, isCurrent) => {
+                    const seg = document.createElement("span");
+                    seg.className = "bc-seg" + (isCurrent ? " current" : "");
+                    seg.textContent = label;
+                    if (!isCurrent) seg.onclick = () => selectNamespace(path);
+                    bc.appendChild(seg);
+                };
+
+                // root
+                append("/", "", selectedPath === "");
+
+                if (selectedPath) {
+                    const parts = selectedPath.split(".");
+                    parts.forEach((part, i) => {
+                        const sep = document.createElement("span");
+                        sep.className = "bc-sep";
+                        sep.textContent = " › ";
+                        bc.appendChild(sep);
+                        const fullPath = parts.slice(0, i + 1).join(".");
+                        append(part, fullPath, i === parts.length - 1);
+                    });
+                }
+            }
+
+            function updateAddPrefix() {
+                const el = document.getElementById("add-prefix");
+                if (selectedPath) {
+                    el.textContent = selectedPath + ".";
+                    el.style.display = "";
+                } else {
+                    el.textContent = "";
+                    el.style.display = "none";
+                }
+                document.getElementById("new-key").placeholder = selectedPath
+                    ? "leaf"
+                    : "namespace.key";
+            }
+
+            // ──────────────────────────────────────────── TABLE ──
+            function getVisible() {
+                // Get entries that belong to the current namespace
+                let list;
+                if (selectedPath === "") {
+                    // root: show ALL entries (flat list with full keys)
+                    list = [...entries];
+                } else {
+                    const prefix = selectedPath + ".";
+                    list = entries.filter((e) => e.key.startsWith(prefix));
+                }
+
+                if (activeFilter === "empty")
+                    list = list.filter((e) => !e.en || !e.de);
+
+                if (searchTerm) {
+                    const q = searchTerm.toLowerCase();
+                    list = list.filter(
+                        (e) =>
+                            e.key.toLowerCase().includes(q) ||
+                            e.en.toLowerCase().includes(q) ||
+                            e.de.toLowerCase().includes(q),
+                    );
+                }
+                return list;
+            }
+
+            // Get display key: strip current namespace prefix for leaf display
+            function displayKey(fullKey) {
+                if (!selectedPath) return fullKey;
+                const prefix = selectedPath + ".";
+                return fullKey.startsWith(prefix)
+                    ? fullKey.slice(prefix.length)
+                    : fullKey;
+            }
+
+            function renderTable() {
+                renderBreadcrumb();
+                updateAddPrefix();
+
+                const body = document.getElementById("table-body");
+                const nsEmpty = document.getElementById("ns-empty");
+                const visible = getVisible();
+
+                body.innerHTML = "";
+
+                if (visible.length === 0) {
+                    nsEmpty.style.display = "flex";
+                } else {
+                    nsEmpty.style.display = "none";
+                    visible.forEach((entry, i) => {
+                        const hasEmpty = !entry.en || !entry.de;
+                        const dkey = displayKey(entry.key);
+                        const row = document.createElement("div");
+                        row.className =
+                            "entry-row" + (hasEmpty ? " has-empty" : "");
+                        row.dataset.id = entry.id;
+
+                        row.innerHTML = `
+        <div class="row-num cell">${i + 1}</div>
+        <div class="cell">
+          <input class="cell-input key-cell"
+                 value="${escHtml(dkey)}"
+                 placeholder="key"
+                 data-id="${entry.id}" data-field="key"
+                 onchange="commitKeyChange(${entry.id}, this.value)"
+                 onkeydown="nav(event,${entry.id},'key')" />
+        </div>
+        <div class="cell">
+          <input class="cell-input ${!entry.en ? "is-empty" : ""}"
+                 value="${escHtml(entry.en)}"
+                 placeholder="missing"
+                 data-id="${entry.id}" data-field="en"
+                 oninput="liveChange(${entry.id},'en',this)"
+                 onkeydown="nav(event,${entry.id},'en')" />
+        </div>
+        <div class="cell">
+          <input class="cell-input ${!entry.de ? "is-empty" : ""}"
+                 value="${escHtml(entry.de)}"
+                 placeholder="missing"
+                 data-id="${entry.id}" data-field="de"
+                 oninput="liveChange(${entry.id},'de',this)"
+                 onkeydown="nav(event,${entry.id},'de')" />
+        </div>
+        <div class="cell cell-actions">
+          <button class="icon-btn" onclick="deleteEntry(${entry.id})" title="Delete">✕</button>
+        </div>`;
+                        body.appendChild(row);
+                    });
+                }
+
+                updateStats();
+                document.getElementById("key-count").textContent =
+                    visible.length === entries.length
+                        ? `${entries.length} keys`
+                        : `${visible.length} / ${entries.length} keys`;
+            }
+
+            function escHtml(s) {
+                return String(s ?? "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+            }
+
+            // ──────────────────────────────────────── MUTATIONS ──
+            function liveChange(id, field, el) {
+                const entry = entries.find((e) => e.id === id);
+                if (!entry) return;
+                entry[field] = el.value;
+                el.classList.toggle("is-empty", !el.value);
+                const row = el.closest(".entry-row");
+                row.classList.toggle("has-empty", !entry.en || !entry.de);
+                updateStats();
+                scheduleSave();
+                // refresh tree counts + issue markers lazily
+                clearTimeout(liveChange._treeTimer);
+                liveChange._treeTimer = setTimeout(() => renderTree(), 600);
+            }
+
+            function commitKeyChange(id, displayedValue) {
+                const entry = entries.find((e) => e.id === id);
+                if (!entry) return;
+                const fullKey = selectedPath
+                    ? selectedPath + "." + displayedValue
+                    : displayedValue;
+                entry.key = fullKey;
+                scheduleSave();
+                renderTree();
+                renderTable();
+            }
+
+            function deleteEntry(id) {
+                entries = entries.filter((e) => e.id !== id);
+                renderTable();
+                renderTree();
+                scheduleSave();
+                notify("Entry deleted", "info");
+            }
+
+            function addEntry() {
+                const leafRaw = document.getElementById("new-key").value.trim();
+                const en = document.getElementById("new-en").value;
+                const de = document.getElementById("new-de").value;
+                if (!leafRaw) {
+                    notify("Key is required", "error");
+                    return;
+                }
+
+                const fullKey = selectedPath
+                    ? selectedPath + "." + leafRaw
+                    : leafRaw;
+                if (entries.find((e) => e.key === fullKey)) {
+                    notify("Key already exists", "error");
+                    return;
+                }
+
+                entries.push({ id: nextId++, key: fullKey, en, de });
+                document.getElementById("new-key").value = "";
+                document.getElementById("new-en").value = "";
+                document.getElementById("new-de").value = "";
+
+                // Auto-expand the namespace in tree
+                if (selectedPath) treeExpanded[selectedPath] = true;
+
+                renderTree();
+                renderTable();
+                const wrap = document.getElementById("table-wrap");
+                wrap.scrollTop = wrap.scrollHeight;
+                scheduleSave();
+                notify("Entry added", "success");
+                document.getElementById("new-key").focus();
+            }
+
+            // ──────────────────────────────────────── FILTER ──
+            function filterRows() {
+                searchTerm = document.getElementById("search-input").value;
+                renderTable();
+            }
+
+            function setFilter(f, btn) {
+                activeFilter = f;
+                document
+                    .querySelectorAll(".filter-tab")
+                    .forEach((t) => t.classList.remove("active"));
+                btn.classList.add("active");
+                renderTable();
+            }
+
+            // ──────────────────────────────────────── STATS ──
+            function updateStats() {
+                const total = entries.length;
+                const empty = entries.filter((e) => !e.en || !e.de).length;
+                const ok = total - empty;
+                document.getElementById("stat-total").textContent =
+                    `${total} keys`;
+                document.getElementById("stat-ok").textContent =
+                    `${ok} complete`;
+                document.getElementById("stat-empty").textContent =
+                    `${empty} empty`;
+            }
+
+            // ──────────────────────────────────── KEYBOARD NAV ──
+            function nav(e, id, field) {
+                const visible = getVisible();
+                const idx = visible.findIndex((en) => en.id === id);
+                const fIdx = FIELDS.indexOf(field);
+
+                if (e.key === "Tab") {
+                    e.preventDefault();
+                    const nf = e.shiftKey ? fIdx - 1 : fIdx + 1;
+                    if (nf >= 0 && nf < FIELDS.length) {
+                        focusCell(id, FIELDS[nf]);
+                    } else if (!e.shiftKey && idx < visible.length - 1) {
+                        focusCell(visible[idx + 1].id, "key");
+                    } else if (e.shiftKey && idx > 0) {
+                        focusCell(visible[idx - 1].id, "de");
+                    } else if (!e.shiftKey) {
+                        document.getElementById("new-key").focus();
+                    }
+                } else if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (idx < visible.length - 1)
+                        focusCell(visible[idx + 1].id, field);
+                    else document.getElementById("new-key").focus();
+                } else if (e.key === "ArrowDown") {
+                    if (idx < visible.length - 1) {
+                        e.preventDefault();
+                        focusCell(visible[idx + 1].id, field);
+                    }
+                } else if (e.key === "ArrowUp") {
+                    if (idx > 0) {
+                        e.preventDefault();
+                        focusCell(visible[idx - 1].id, field);
+                    }
+                }
+            }
+
+            function focusCell(id, field) {
+                const el = document.querySelector(
+                    `[data-id="${id}"][data-field="${field}"]`,
+                );
+                if (!el) return;
+                el.focus();
+                el.select();
+                document
+                    .querySelectorAll(".entry-row")
+                    .forEach((r) => r.classList.remove("focused"));
+                el.closest(".entry-row").classList.add("focused");
+            }
+
+            // ──────────────────────────────────────── NOTIFY ──
+            let notifTimer;
+            function notify(msg, type = "info") {
+                const el = document.getElementById("notif");
+                el.textContent = msg;
+                el.className = `show ${type}`;
+                clearTimeout(notifTimer);
+                notifTimer = setTimeout(
+                    () => el.classList.remove("show"),
+                    2800,
+                );
+            }
+
+            // ──────────────────────────────────── GLOBAL KEYS ──
+            document.addEventListener("keydown", (e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === "s") {
+                    e.preventDefault();
+                    if (enHandle) saveFiles();
+                }
+            });
+
+            ["new-key", "new-en", "new-de"].forEach((id) =>
+                document.getElementById(id).addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") addEntry();
+                }),
+            );
+
+            // ──────────────────────────────────────── THEME ──
+            function toggleTheme() {
+                const isLight =
+                    document.documentElement.classList.toggle("light");
+                document.getElementById("theme-btn").textContent = isLight
+                    ? "◑"
+                    : "◐";
+                localStorage.setItem("i18n-theme", isLight ? "light" : "dark");
+            }
+            if (localStorage.getItem("i18n-theme") === "light") {
+                document.documentElement.classList.add("light");
+                document.getElementById("theme-btn").textContent = "◑";
+            }
+        </script>
+    </body>
+</html>
