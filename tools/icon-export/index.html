@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="shortcut icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-title" content="Tools" />
+        <link rel="manifest" href="/site.webmanifest" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Icon Export</title>
+        <style>
+            body {
+                font-family: system-ui, sans-serif;
+                max-width: 680px;
+                margin: 60px auto;
+                padding: 0 24px;
+                background: #f9f9f9;
+                color: #111;
+            }
+            h1 {
+                font-size: 20px;
+                font-weight: 600;
+                margin-bottom: 24px;
+            }
+            .layout {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 32px;
+            }
+            .controls {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+            label {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                font-size: 12px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                color: #555;
+            }
+            input[type="text"],
+            input[type="number"] {
+                padding: 8px 10px;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                font-size: 14px;
+                background: white;
+                outline: none;
+            }
+            input[type="text"]:focus,
+            input[type="number"]:focus {
+                border-color: #aaa;
+            }
+            input[type="range"] {
+                width: 100%;
+                accent-color: #333;
+            }
+            .range-row {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .range-row input[type="range"] { flex: 1; }
+            .range-val {
+                font-size: 13px;
+                color: #333;
+                min-width: 32px;
+                text-align: right;
+            }
+            .color-row {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            input[type="color"] {
+                width: 40px;
+                height: 32px;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                padding: 0;
+                background: none;
+                cursor: pointer;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+            input[type="color"]::-webkit-color-swatch-wrapper {
+                padding: 0;
+                border-radius: 4px;
+            }
+            input[type="color"]::-webkit-color-swatch {
+                border: none;
+                border-radius: 4px;
+            }
+            .color-hex {
+                font-size: 14px;
+                padding: 8px 10px;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                background: white;
+                outline: none;
+                width: 90px;
+                font-family: monospace;
+            }
+            .preview-area {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                align-items: center;
+            }
+            #preview-box {
+                width: 200px;
+                height: 200px;
+                border-radius: 16px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid #e0e0e0;
+                overflow: hidden;
+            }
+            .export-buttons {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            button {
+                padding: 8px 18px;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                background: white;
+                font-size: 14px;
+                cursor: pointer;
+            }
+            button:hover { background: #f0f0f0; }
+            #icon-search-wrap { position: relative; }
+            #suggestions {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: white;
+                border: 1px solid #ddd;
+                border-top: none;
+                border-radius: 0 0 6px 6px;
+                max-height: 200px;
+                overflow-y: auto;
+                z-index: 10;
+                display: none;
+            }
+            .suggestion {
+                padding: 8px 12px;
+                font-size: 13px;
+                cursor: pointer;
+            }
+            .suggestion:hover,
+            .suggestion.active { background: #f0f0f0; }
+            #status {
+                font-size: 12px;
+                color: #888;
+                min-height: 16px;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Icon Export</h1>
+
+        <div class="layout">
+            <div class="controls">
+                <label>
+                    Icon
+                    <div id="icon-search-wrap">
+                        <input
+                            type="text"
+                            id="icon-input"
+                            placeholder="Search icon name…"
+                            autocomplete="off"
+                        />
+                        <div id="suggestions"></div>
+                    </div>
+                </label>
+
+                <label>
+                    Size (px)
+                    <div class="range-row">
+                        <input type="range" id="size" min="16" max="256" value="64" oninput="update()" />
+                        <span class="range-val" id="size-val">64</span>
+                    </div>
+                </label>
+
+                <label>
+                    Stroke Width
+                    <div class="range-row">
+                        <input type="range" id="stroke" min="0.5" max="4" step="0.25" value="2" oninput="update()" />
+                        <span class="range-val" id="stroke-val">2</span>
+                    </div>
+                </label>
+
+                <label>
+                    Icon Color
+                    <div class="color-row">
+                        <input type="color" id="icon-color" value="#000000"
+                            oninput="syncHex('icon-color','icon-color-hex'); update()" />
+                        <input type="text" class="color-hex" id="icon-color-hex" value="#000000"
+                            oninput="syncPicker('icon-color-hex','icon-color'); update()" maxlength="7" />
+                    </div>
+                </label>
+
+                <label>
+                    Background Color
+                    <div class="color-row">
+                        <input type="color" id="bg-color" value="#ffffff"
+                            oninput="syncHex('bg-color','bg-color-hex'); update()" />
+                        <input type="text" class="color-hex" id="bg-color-hex" value="#ffffff"
+                            oninput="syncPicker('bg-color-hex','bg-color'); update()" maxlength="7" />
+                    </div>
+                </label>
+
+                <label>
+                    Canvas Size (px)
+                    <input type="number" id="canvas-size" value="200" min="32" max="1024" oninput="update()" />
+                </label>
+
+                <div id="status">Loading icons…</div>
+            </div>
+
+            <div class="preview-area">
+                <div id="preview-box">
+                    <span style="color:#bbb;font-size:13px">Search an icon</span>
+                </div>
+                <div class="export-buttons">
+                    <button onclick="exportSVG()">Export SVG</button>
+                    <button onclick="exportPNG()">Export PNG</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const NS = "http://www.w3.org/2000/svg";
+            let iconNodes = {};
+            let allNames = [];
+            let currentName = null;
+            let activeIdx = -1;
+            let searchTimeout = null;
+
+            // Load all icon data from single JSON (no CORS issues — same CDN, JSON served with CORS headers)
+            fetch("https://unpkg.com/lucide-static@1.8.0/icon-nodes.json")
+                .then(r => r.json())
+                .then(data => {
+                    iconNodes = data;
+                    allNames = Object.keys(data).sort();
+                    document.getElementById("status").textContent =
+                        `${allNames.length} icons loaded`;
+                    setTimeout(() => {
+                        if (!currentName) document.getElementById("status").textContent = "";
+                    }, 2000);
+                })
+                .catch(() => {
+                    document.getElementById("status").textContent = "Failed to load icons.";
+                });
+
+            function getParams() {
+                return {
+                    size: +document.getElementById("size").value,
+                    stroke: +document.getElementById("stroke").value,
+                    iconColor: document.getElementById("icon-color").value,
+                    bgColor: document.getElementById("bg-color").value,
+                    canvasSize: +document.getElementById("canvas-size").value,
+                };
+            }
+
+            // Build SVG element from icon-nodes data
+            function buildSVG(name, params) {
+                const nodes = iconNodes[name];
+                if (!nodes) return null;
+                const { size, stroke, iconColor, bgColor, canvasSize } = params;
+
+                const svg = document.createElementNS(NS, "svg");
+                svg.setAttribute("xmlns", NS);
+                svg.setAttribute("width", canvasSize);
+                svg.setAttribute("height", canvasSize);
+                svg.setAttribute("viewBox", `0 0 ${canvasSize} ${canvasSize}`);
+
+                // background
+                const rect = document.createElementNS(NS, "rect");
+                rect.setAttribute("width", canvasSize);
+                rect.setAttribute("height", canvasSize);
+                rect.setAttribute("fill", bgColor);
+                svg.appendChild(rect);
+
+                // icon group: centered
+                const offset = (canvasSize - size) / 2;
+                const scale = size / 24;
+                const g = document.createElementNS(NS, "g");
+                g.setAttribute("transform", `translate(${offset},${offset}) scale(${scale})`);
+                g.setAttribute("fill", "none");
+                g.setAttribute("stroke", iconColor);
+                g.setAttribute("stroke-width", stroke);
+                g.setAttribute("stroke-linecap", "round");
+                g.setAttribute("stroke-linejoin", "round");
+
+                for (const [tag, attrs] of nodes) {
+                    const el = document.createElementNS(NS, tag);
+                    for (const [k, v] of Object.entries(attrs)) {
+                        el.setAttribute(k, v);
+                    }
+                    g.appendChild(el);
+                }
+
+                svg.appendChild(g);
+                return svg;
+            }
+
+            function update() {
+                document.getElementById("size-val").textContent =
+                    document.getElementById("size").value;
+                document.getElementById("stroke-val").textContent =
+                    document.getElementById("stroke").value;
+
+                if (!currentName) return;
+                const params = getParams();
+                const svg = buildSVG(currentName, params);
+                if (!svg) return;
+
+                // scale preview to fit 200px box
+                const previewSize = Math.min(params.canvasSize, 200);
+                const scale = previewSize / params.canvasSize;
+                svg.setAttribute("width", params.canvasSize * scale);
+                svg.setAttribute("height", params.canvasSize * scale);
+
+                const box = document.getElementById("preview-box");
+                box.innerHTML = "";
+                box.appendChild(svg);
+            }
+
+            function syncHex(pickerId, hexId) {
+                document.getElementById(hexId).value =
+                    document.getElementById(pickerId).value;
+            }
+            function syncPicker(hexId, pickerId) {
+                const val = document.getElementById(hexId).value;
+                if (/^#[0-9a-fA-F]{6}$/.test(val))
+                    document.getElementById(pickerId).value = val;
+            }
+
+            // --- search ---
+            const iconInput = document.getElementById("icon-input");
+            const suggestionsEl = document.getElementById("suggestions");
+
+            iconInput.addEventListener("input", () => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(showSuggestions, 120);
+            });
+
+            iconInput.addEventListener("keydown", (e) => {
+                const items = suggestionsEl.querySelectorAll(".suggestion");
+                if (e.key === "ArrowDown") {
+                    activeIdx = Math.min(activeIdx + 1, items.length - 1);
+                    highlight(items); e.preventDefault();
+                } else if (e.key === "ArrowUp") {
+                    activeIdx = Math.max(activeIdx - 1, 0);
+                    highlight(items); e.preventDefault();
+                } else if (e.key === "Enter") {
+                    if (activeIdx >= 0 && items[activeIdx])
+                        items[activeIdx].click();
+                    else selectIcon(iconInput.value.trim());
+                } else if (e.key === "Escape") {
+                    close();
+                }
+            });
+
+            document.addEventListener("click", (e) => {
+                if (!e.target.closest("#icon-search-wrap")) close();
+            });
+
+            function highlight(items) {
+                items.forEach((el, i) =>
+                    el.classList.toggle("active", i === activeIdx));
+            }
+
+            function showSuggestions() {
+                const q = iconInput.value.trim().toLowerCase();
+                if (!q) { close(); return; }
+                const matches = allNames.filter(n => n.includes(q)).slice(0, 30);
+                suggestionsEl.innerHTML = "";
+                activeIdx = -1;
+                if (!matches.length) { close(); return; }
+                for (const name of matches) {
+                    const div = document.createElement("div");
+                    div.className = "suggestion";
+                    div.textContent = name;
+                    div.addEventListener("mousedown", () => selectIcon(name));
+                    suggestionsEl.appendChild(div);
+                }
+                suggestionsEl.style.display = "block";
+            }
+
+            function close() {
+                suggestionsEl.style.display = "none";
+                activeIdx = -1;
+            }
+
+            function selectIcon(name) {
+                close();
+                if (!name || !iconNodes[name]) {
+                    document.getElementById("status").textContent =
+                        allNames.length ? `"${name}" not found` : "Still loading…";
+                    return;
+                }
+                currentName = name;
+                iconInput.value = name;
+                document.getElementById("status").textContent = "";
+                update();
+            }
+
+            // --- export ---
+            function getFinalSVG() {
+                const params = getParams();
+                const svg = buildSVG(currentName, params);
+                svg.setAttribute("width", params.canvasSize);
+                svg.setAttribute("height", params.canvasSize);
+                return svg;
+            }
+
+            function exportSVG() {
+                if (!currentName) return;
+                const str = new XMLSerializer().serializeToString(getFinalSVG());
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(new Blob([str], { type: "image/svg+xml" }));
+                a.download = `${currentName}.svg`;
+                a.click();
+            }
+
+            function exportPNG() {
+                if (!currentName) return;
+                const params = getParams();
+                const str = new XMLSerializer().serializeToString(getFinalSVG());
+                const img = new Image();
+                const url = URL.createObjectURL(new Blob([str], { type: "image/svg+xml" }));
+                img.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    canvas.width = params.canvasSize;
+                    canvas.height = params.canvasSize;
+                    canvas.getContext("2d").drawImage(img, 0, 0);
+                    URL.revokeObjectURL(url);
+                    const a = document.createElement("a");
+                    a.href = canvas.toDataURL("image/png");
+                    a.download = `${currentName}.png`;
+                    a.click();
+                };
+                img.src = url;
+            }
+        </script>
+    </body>
+</html>
