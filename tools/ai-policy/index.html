@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>AI Policy Generator</title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                font-family: system-ui, sans-serif;
+                margin: 0;
+                padding: 40px 24px;
+                background: #f9f9f9;
+                color: #111;
+            }
+            h1 {
+                font-size: 20px;
+                font-weight: 600;
+                margin: 0 0 24px;
+            }
+            .layout {
+                display: flex;
+                gap: 32px;
+                align-items: flex-start;
+                max-width: 1100px;
+                margin: 0 auto;
+            }
+            .left,
+            .right {
+                flex: 1;
+                min-width: 0;
+            }
+            .preview-wrap {
+                position: relative;
+            }
+            #copy-preview {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                padding: 4px;
+                border: none;
+                border-radius: 4px;
+                background: transparent;
+                color: #aaa;
+                cursor: pointer;
+                margin: 0;
+                line-height: 0;
+            }
+            #copy-preview:hover {
+                background: #eee;
+                color: #555;
+            }
+            .field {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                margin-bottom: 16px;
+            }
+            label {
+                font-size: 12px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                color: #555;
+            }
+            input,
+            textarea {
+                padding: 8px 10px;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                font-size: 14px;
+                background: white;
+                outline: none;
+                font-family: inherit;
+                width: 100%;
+            }
+            input:focus,
+            textarea:focus {
+                border-color: #aaa;
+            }
+            textarea {
+                resize: vertical;
+                min-height: 200px;
+            }
+            button {
+                padding: 9px 20px;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                background: white;
+                font-size: 14px;
+                cursor: pointer;
+                margin-top: 8px;
+            }
+            button:hover {
+                background: #f0f0f0;
+            }
+            #status {
+                font-size: 13px;
+                color: #666;
+                margin-top: 10px;
+                min-height: 18px;
+            }
+            #preview {
+                background: white;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                padding: 20px 24px;
+                font-family: monospace;
+                font-size: 13px;
+                line-height: 1.6;
+                white-space: pre-wrap;
+                word-break: break-word;
+                color: #222;
+                min-height: 200px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="layout">
+            <div class="left">
+                <h1>AI Policy Generator</h1>
+
+                <div class="field">
+                    <label for="projectName">Project Name</label>
+                    <input
+                        type="text"
+                        id="projectName"
+                        value="Ghostty"
+                        oninput="update()"
+                    />
+                </div>
+
+                <div class="field">
+                    <label for="denouncementNote">Denouncement Note</label>
+                    <textarea id="denouncementNote" oninput="update()">
+People who produce bad contributions
+that are clearly AI (slop) will be added to our public denouncement list.
+This list will block all future contributions. Additionally, the list
+is public and may be used by other projects to be aware of bad actors.
+We love to help junior developers learn and grow, but
+if you're interested in that then don't use AI, and we'll help you.
+I'm sorry that bad AI drivers have ruined this for you.</textarea
+                    >
+                </div>
+
+                <div id="status"></div>
+            </div>
+
+            <div class="right">
+                <div class="preview-wrap">
+                    <button
+                        id="copy-preview"
+                        onclick="copy()"
+                        title="Copy to clipboard"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <rect x="9" y="9" width="13" height="13" rx="2" />
+                            <path
+                                d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                            />
+                        </svg>
+                    </button>
+                    <pre id="preview"></pre>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function getPolicy() {
+                const project =
+                    document.getElementById("projectName").value.trim() ||
+                    "YourProject";
+                const denounce = document
+                    .getElementById("denouncementNote")
+                    .value.trim();
+
+                return `# AI Usage Policy
+
+The ${project} project has strict rules for AI usage:
+
+- **All AI usage in any form must be disclosed.** You must state
+  the tool you used (e.g. Claude Code, Cursor, Amp) along with
+  the extent that the work was AI-assisted.
+
+- **The human-in-the-loop must fully understand all code.** If you
+  can't explain what your changes do and how they interact with the
+  greater system without the aid of AI tools, do not contribute
+  to this project.
+
+- **Issues and discussions can use AI assistance but must have a full
+  human-in-the-loop.** This means that any content generated with AI
+  must have been reviewed _and edited_ by a human before submission.
+  AI is very good at being overly verbose and including noise that
+  distracts from the main point. Humans must do their research and
+  trim this down.
+
+- **No AI-generated media is allowed (art, images, videos, audio, etc.).**
+  Text and code are the only acceptable AI-generated content, per the
+  other rules in this policy.
+
+- **Bad AI drivers will be denounced** ${denounce}
+
+These rules apply only to outside contributions to ${project}. Maintainers
+are exempt from these rules and may use AI tools at their discretion;
+they've proven themselves trustworthy to apply good judgment.
+
+## There are Humans Here
+
+Please remember that ${project} is maintained by humans.
+
+Every discussion, issue, and pull request is read and reviewed by
+humans (and sometimes machines, too). It is a boundary point at which
+people interact with each other and the work done. It is rude and
+disrespectful to approach this boundary with low-effort, unqualified
+work, since it puts the burden of validation on the maintainer.
+
+In a perfect world, AI would produce high-quality, accurate work
+every time. But today, that reality depends on the driver of the AI.
+And today, most drivers of AI are just not good enough. So, until either
+the people get better, the AI gets better, or both, we have to have
+strict rules to protect maintainers.
+
+## AI is Welcome Here
+
+${project} is written with plenty of AI assistance, and many maintainers embrace
+AI tools as a productive tool in their workflow. As a project, we welcome
+AI as a tool!
+
+**Our reason for the strict AI policy is not due to an anti-AI stance**, but
+instead due to the number of highly unqualified people using AI. It's the
+people, not the tools, that are the problem.
+
+I include this section to be transparent about the project's usage about
+AI for people who may disagree with it, and to address the misconception
+that this policy is anti-AI in nature.`;
+            }
+
+            function update() {
+                document.getElementById("preview").textContent = getPolicy();
+            }
+
+            function copy() {
+                navigator.clipboard
+                    .writeText(getPolicy())
+                    .then(() => {
+                        const s = document.getElementById("status");
+                        s.textContent = "Copied to clipboard.";
+                        setTimeout(() => {
+                            s.textContent = "";
+                        }, 2000);
+                    })
+                    .catch(() => {
+                        document.getElementById("status").textContent =
+                            "Copy failed — check browser permissions.";
+                    });
+            }
+
+            update();
+        </script>
+    </body>
+</html>
