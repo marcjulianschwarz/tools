@@ -223,7 +223,7 @@
 
                 <label>
                     Canvas Size (px)
-                    <input type="number" id="canvas-size" value="200" min="32" max="1024" oninput="update()" />
+                    <input type="number" id="canvas-size" value="200" min="32" max="1024" oninput="updateCanvasSize()" />
                 </label>
 
                 <div id="status">Loading icons…</div>
@@ -247,6 +247,10 @@
             let currentName = null;
             let activeIdx = -1;
             let searchTimeout = null;
+
+            // Set initial size slider max based on default canvas size
+            document.getElementById("size").max =
+                Math.round(+document.getElementById("canvas-size").value * 1.5);
 
             // Load all icon data from single JSON (no CORS issues — same CDN, JSON served with CORS headers)
             fetch("https://unpkg.com/lucide-static@1.8.0/icon-nodes.json")
@@ -314,6 +318,15 @@
 
                 svg.appendChild(g);
                 return svg;
+            }
+
+            function updateCanvasSize() {
+                const canvasSize = +document.getElementById("canvas-size").value;
+                const sizeSlider = document.getElementById("size");
+                const newMax = Math.round(canvasSize * 1.5);
+                sizeSlider.max = newMax;
+                if (+sizeSlider.value > newMax) sizeSlider.value = newMax;
+                update();
             }
 
             function update() {
