@@ -10,65 +10,182 @@
         <link rel="manifest" href="/site.webmanifest" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>tool.marc-julian.com</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
         <style>
-            body {
-                font-family: monospace;
-                max-width: 400px;
-                margin: 60px auto;
-                padding: 0 20px;
+            :root {
+                --color-bg: #fafafa;
+                --color-text: #2e3338;
+                --color-muted: #abb0b6;
+                --color-accent: #f29718;
+                --color-border: #d9d8d8;
             }
-            ul {
-                padding: 0;
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --color-bg: #0d1017;
+                    --color-text: #bfbdb6;
+                    --color-muted: #565b66;
+                    --color-accent: #e6b450;
+                    --color-border: #1e2430;
+                }
+            }
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body {
+                font-family: 'Inter', system-ui, sans-serif;
+                max-width: 42rem;
+                margin: 0 auto;
+                padding: 4rem 1.5rem;
+                background: var(--color-bg);
+                color: var(--color-text);
+                line-height: 1.625;
+            }
+            h1 {
+                font-size: 2.25rem;
+                font-weight: 600;
+                letter-spacing: -0.025em;
+                margin-bottom: 4rem;
+            }
+            .section-label {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 1rem;
+                font-weight: 400;
+                color: var(--color-muted);
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                margin-bottom: 0.75rem;
+            }
+            nav {
+                margin-bottom: 4rem;
+            }
+            nav ul {
                 list-style: none;
             }
-            li {
-                margin: 8px 0;
+            nav li {
+                border-bottom: 1px solid var(--color-border);
+            }
+            nav li:first-child {
+                border-top: 1px solid var(--color-border);
+            }
+            nav a {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.5rem 0;
+                text-decoration: none;
+                color: var(--color-text);
+                transition: color 150ms;
+            }
+            nav a:hover {
+                color: var(--color-accent);
+            }
+            .nav-index {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                color: var(--color-muted);
+                min-width: 1.5rem;
+                transition: color 150ms;
+            }
+            nav a:hover .nav-index {
+                color: var(--color-accent);
+            }
+            .nav-label {
+                font-family: 'Inter', system-ui, sans-serif;
+                font-size: 1rem;
+                font-weight: 400;
+            }
+            .external::after {
+                content: ' ↗';
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+            }
+            section {
+                margin-bottom: 5rem;
             }
         </style>
     </head>
     <body>
         <h1>Tools</h1>
-        <ul>
-            <li><a href="/tools/cmyk-to-hex/">CMYK to Hex</a></li>
-            <li><a href="/tools/i18n/">i18n Editor</a></li>
-            <li><a href="/tools/ai-policy/">AI Policy Generator</a></li>
-            <li><a href="/tools/icon-export/">Icon Export</a></li>
-            <li>
-                <a
-                    href="https://github.com/marcjulianschwarz/dot-files/"
-                    target="_blank"
-                    >Dot Files</a
-                >
-            </li>
-        </ul>
 
-        <hr style="margin: 40px 0; border: none; border-top: 1px solid #ccc" />
-        <h2>Other Tools</h2>
-        <ul>
-            <li>
-                <a
-                    href="https://kapeli.com/cheat_sheets/Oh-My-Zsh_Git.docset/Contents/Resources/Documents/index"
-                    target="_blank"
-                    >Oh My Zsh Git Cheat Sheet</a
-                >
-            </li>
-            <li>
-                <a href="https://lucide.dev/icons/house" target="_blank"
-                    >Lucide Icons</a
-                >
-            </li>
-            <li><a href="https://icones.js.org/" target="_blank">Icônes</a></li>
-            <li>
-                <a href="https://phosphoricons.com/" target="_blank"
-                    >Phosphor Icons</a
-                >
-            </li>
-            <li>
-                <a href="https://realfavicongenerator.net/" target="_blank"
-                    >Real Favicon Generator</a
-                >
-            </li>
-            <li><a href="https://www.tints.dev/" target="_blank">Tints</a></li>
-        </ul>
+        <section>
+            <nav>
+                <ul>
+                    <li>
+                        <a href="/tools/cmyk-to-hex/">
+                            <span class="nav-index">01</span>
+                            <span class="nav-label">CMYK to Hex</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/tools/i18n/">
+                            <span class="nav-index">02</span>
+                            <span class="nav-label">i18n Editor</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/tools/ai-policy/">
+                            <span class="nav-index">03</span>
+                            <span class="nav-label">AI Policy Generator</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/tools/icon-export/">
+                            <span class="nav-index">04</span>
+                            <span class="nav-label">Icon Export</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://github.com/marcjulianschwarz/dot-files/" target="_blank">
+                            <span class="nav-index">05</span>
+                            <span class="nav-label external">Dot Files</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </section>
+
+        <section>
+            <p class="section-label">External</p>
+            <nav>
+                <ul>
+                    <li>
+                        <a href="https://kapeli.com/cheat_sheets/Oh-My-Zsh_Git.docset/Contents/Resources/Documents/index" target="_blank">
+                            <span class="nav-index">01</span>
+                            <span class="nav-label external">Oh My Zsh Git Cheat Sheet</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://lucide.dev/icons/house" target="_blank">
+                            <span class="nav-index">02</span>
+                            <span class="nav-label external">Lucide Icons</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://icones.js.org/" target="_blank">
+                            <span class="nav-index">03</span>
+                            <span class="nav-label external">Icones</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://phosphoricons.com/" target="_blank">
+                            <span class="nav-index">04</span>
+                            <span class="nav-label external">Phosphor Icons</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://realfavicongenerator.net/" target="_blank">
+                            <span class="nav-index">05</span>
+                            <span class="nav-label external">Real Favicon Generator</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://www.tints.dev/" target="_blank">
+                            <span class="nav-index">06</span>
+                            <span class="nav-label external">Tints</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </section>
     </body>
 </html>

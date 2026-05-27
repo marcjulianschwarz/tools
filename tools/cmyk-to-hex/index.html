@@ -10,123 +10,142 @@
         <link rel="manifest" href="/site.webmanifest" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>CMYK to Hex</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
         <style>
+            :root {
+                --color-bg: #fafafa;
+                --color-text: #2e3338;
+                --color-muted: #abb0b6;
+                --color-accent: #f29718;
+                --color-border: #d9d8d8;
+                --color-back-link: #abb0b6;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --color-bg: #0d1017;
+                    --color-text: #bfbdb6;
+                    --color-muted: #565b66;
+                    --color-accent: #e6b450;
+                    --color-border: #1e2430;
+                    --color-back-link: #565b66;
+                }
+            }
+            * { box-sizing: border-box; margin: 0; padding: 0; }
             body {
-                font-family: system-ui, sans-serif;
-                max-width: 420px;
-                margin: 60px auto;
-                padding: 0 24px;
-                background: #f9f9f9;
-                color: #111;
+                font-family: 'Inter', system-ui, sans-serif;
+                max-width: 42rem;
+                margin: 0 auto;
+                padding: 4rem 1.5rem;
+                background: var(--color-bg);
+                color: var(--color-text);
+                line-height: 1.625;
+            }
+            .back-link {
+                display: inline-block;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                color: var(--color-back-link);
+                text-decoration: none;
+                margin-bottom: 2rem;
+                transition: color 150ms;
+            }
+            .back-link:hover {
+                color: var(--color-accent);
             }
             h1 {
-                font-size: 20px;
+                font-size: 2.25rem;
                 font-weight: 600;
-                margin-bottom: 24px;
+                letter-spacing: -0.025em;
+                margin-bottom: 2rem;
             }
             .inputs {
                 display: flex;
-                gap: 12px;
-                margin-bottom: 20px;
+                gap: 0.75rem;
+                margin-bottom: 1.5rem;
             }
             .inputs label {
                 display: flex;
                 flex-direction: column;
-                gap: 6px;
-                font-size: 12px;
-                font-weight: 600;
+                gap: 0.375rem;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                font-weight: 400;
                 text-transform: uppercase;
-                letter-spacing: 1px;
-                color: #555;
+                letter-spacing: 0.1em;
+                color: var(--color-muted);
             }
             .inputs input {
                 width: 72px;
-                padding: 8px;
-                border: 1px solid #ddd;
+                padding: 0.375rem 0.75rem;
+                border: 1px solid var(--color-border);
                 border-radius: 6px;
-                font-size: 16px;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
                 text-align: center;
-                background: white;
+                background: var(--color-bg);
+                color: var(--color-text);
                 outline: none;
+                transition: border-color 150ms;
             }
             .inputs input:focus {
-                border-color: #aaa;
+                border-color: var(--color-muted);
             }
             #swatch {
                 width: 100%;
                 height: 100px;
                 border-radius: 8px;
-                margin-bottom: 16px;
-                transition: background 0.1s;
+                margin-bottom: 1rem;
+                border: 1px solid var(--color-border);
+                transition: background 100ms;
             }
             #hex {
-                font-size: 28px;
-                font-weight: 600;
-                letter-spacing: 1px;
-                margin-bottom: 4px;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 1.75rem;
+                font-weight: 500;
+                letter-spacing: 0.025em;
+                margin-bottom: 0.25rem;
             }
             #rgb {
-                font-size: 14px;
-                color: #888;
-                margin-bottom: 16px;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                color: var(--color-muted);
+                margin-bottom: 1.5rem;
             }
             button {
-                padding: 8px 18px;
-                border: 1px solid #ddd;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                padding: 0.5rem 0.75rem;
+                border: none;
                 border-radius: 6px;
-                background: white;
-                font-size: 14px;
+                background: #27272a;
+                color: #ffffff;
                 cursor: pointer;
+                transition: background-color 150ms;
             }
             button:hover {
-                background: #f0f0f0;
+                background: #3f3f46;
             }
         </style>
     </head>
     <body>
+        <a href="/" class="back-link">← Tools</a>
         <h1>CMYK → Hex</h1>
 
         <div class="inputs">
-            <label
-                >C
-                <input
-                    type="number"
-                    id="c"
-                    value="0"
-                    min="0"
-                    max="100"
-                    oninput="convert()"
-            /></label>
-            <label
-                >M
-                <input
-                    type="number"
-                    id="m"
-                    value="0"
-                    min="0"
-                    max="100"
-                    oninput="convert()"
-            /></label>
-            <label
-                >Y
-                <input
-                    type="number"
-                    id="y"
-                    value="0"
-                    min="0"
-                    max="100"
-                    oninput="convert()"
-            /></label>
-            <label
-                >K
-                <input
-                    type="number"
-                    id="k"
-                    value="0"
-                    min="0"
-                    max="100"
-                    oninput="convert()"
-            /></label>
+            <label>C
+                <input type="number" id="c" value="0" min="0" max="100" oninput="convert()" />
+            </label>
+            <label>M
+                <input type="number" id="m" value="0" min="0" max="100" oninput="convert()" />
+            </label>
+            <label>Y
+                <input type="number" id="y" value="0" min="0" max="100" oninput="convert()" />
+            </label>
+            <label>K
+                <input type="number" id="k" value="0" min="0" max="100" oninput="convert()" />
+            </label>
         </div>
 
         <div id="swatch"></div>
