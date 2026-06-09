@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="shortcut icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-title" content="Tools" />
+        <link rel="manifest" href="/site.webmanifest" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Pizza Dough</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+        <style>
+            :root {
+                --color-bg: #fafafa;
+                --color-text: #2e3338;
+                --color-muted: #abb0b6;
+                --color-accent: #f29718;
+                --color-border: #d9d8d8;
+                --color-back-link: #abb0b6;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --color-bg: #0d1017;
+                    --color-text: #bfbdb6;
+                    --color-muted: #565b66;
+                    --color-accent: #e6b450;
+                    --color-border: #1e2430;
+                    --color-back-link: #565b66;
+                }
+            }
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body {
+                font-family: 'Inter', system-ui, sans-serif;
+                max-width: 42rem;
+                margin: 0 auto;
+                padding: 4rem 1.5rem;
+                background: var(--color-bg);
+                color: var(--color-text);
+                line-height: 1.625;
+            }
+            .back-link {
+                display: inline-block;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                color: var(--color-back-link);
+                text-decoration: none;
+                margin-bottom: 2rem;
+                transition: color 150ms;
+            }
+            .back-link:hover { color: var(--color-accent); }
+            h1 {
+                font-size: 2.25rem;
+                font-weight: 600;
+                letter-spacing: -0.025em;
+                margin-bottom: 0.5rem;
+            }
+            .subtitle {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--color-muted);
+                margin-bottom: 2rem;
+            }
+            .row {
+                display: flex;
+                gap: 0.75rem;
+                margin-bottom: 1.5rem;
+                flex-wrap: wrap;
+                align-items: flex-end;
+            }
+            label {
+                display: flex;
+                flex-direction: column;
+                gap: 0.375rem;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                font-weight: 400;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--color-muted);
+            }
+            select, input[type="number"] {
+                padding: 0.5rem 0.75rem;
+                border: 1px solid var(--color-border);
+                border-radius: 6px;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.875rem;
+                background: var(--color-bg);
+                color: var(--color-text);
+                outline: none;
+                transition: border-color 150ms;
+            }
+            input[type="number"] { width: 90px; text-align: center; }
+            select:focus, input:focus { border-color: var(--color-muted); }
+            .output-label {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--color-muted);
+                margin-bottom: 0.5rem;
+            }
+            .ingredients {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.95rem;
+                padding: 1rem 1.25rem;
+                background: rgba(127,127,127,0.06);
+                border-radius: 6px;
+                margin-bottom: 2rem;
+            }
+            .ingredients table { width: 100%; border-collapse: collapse; }
+            .ingredients td {
+                padding: 0.35rem 0;
+                vertical-align: baseline;
+            }
+            .ingredients td.name { color: var(--color-muted); }
+            .ingredients td.amount {
+                text-align: right;
+                font-weight: 500;
+                white-space: nowrap;
+            }
+            .ingredients td.pct {
+                text-align: right;
+                color: var(--color-muted);
+                font-size: 0.75rem;
+                padding-left: 1rem;
+                width: 4rem;
+            }
+            .ingredients tr.total td {
+                border-top: 1px solid var(--color-border);
+                padding-top: 0.6rem;
+                font-weight: 500;
+            }
+            .ingredients tr.alt td.name { padding-left: 1rem; }
+            .ingredients tr.alt td { color: var(--color-muted); }
+            .timeline {
+                position: relative;
+                padding-left: 1.5rem;
+                margin-bottom: 2rem;
+            }
+            .timeline::before {
+                content: "";
+                position: absolute;
+                left: 0.35rem;
+                top: 0.5rem;
+                bottom: 0.5rem;
+                width: 1px;
+                background: var(--color-border);
+            }
+            .step {
+                position: relative;
+                margin-bottom: 1.75rem;
+            }
+            .step::before {
+                content: "";
+                position: absolute;
+                left: -1.5rem;
+                top: 0.55rem;
+                width: 0.7rem;
+                height: 0.7rem;
+                border-radius: 50%;
+                background: var(--color-bg);
+                border: 1.5px solid var(--color-accent);
+            }
+            .step:last-child { margin-bottom: 0; }
+            .step-time {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.7rem;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--color-muted);
+                margin-bottom: 0.2rem;
+            }
+            .step-title {
+                font-size: 1rem;
+                font-weight: 600;
+                color: var(--color-text);
+                margin-bottom: 0.2rem;
+            }
+            .step-text {
+                font-size: 0.9rem;
+                color: var(--color-text);
+                line-height: 1.55;
+            }
+            details {
+                margin-bottom: 1.5rem;
+                border: 1px solid var(--color-border);
+                border-radius: 6px;
+                padding: 0.75rem 1rem;
+            }
+            summary {
+                cursor: pointer;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--color-muted);
+            }
+            details[open] summary { margin-bottom: 0.75rem; }
+            details p {
+                font-size: 0.875rem;
+                color: var(--color-text);
+                margin-bottom: 0.5rem;
+            }
+            details p:last-child { margin-bottom: 0; }
+        </style>
+    </head>
+    <body>
+        <a href="/" class="back-link">← Tools</a>
+        <h1>Pizza Dough</h1>
+        <p class="subtitle">Neapolitan · overnight</p>
+
+        <div class="row">
+            <label>Start from
+                <select id="mode" onchange="run()">
+                    <option value="pizzas">Number of pizzas</option>
+                    <option value="flour">Amount of flour</option>
+                </select>
+            </label>
+            <label id="count-label">Pizzas
+                <input type="number" id="count" value="4" min="1" max="50" oninput="run()" />
+            </label>
+            <label id="flour-label" style="display: none;">Flour (g)
+                <input type="number" id="flour-in" value="2000" min="50" max="20000" step="50" oninput="run()" />
+            </label>
+            <label>Ball weight (g)
+                <input type="number" id="weight" value="250" min="150" max="400" step="10" oninput="run()" />
+            </label>
+        </div>
+        <p id="result-summary" class="output-label" style="margin-bottom: 1rem; color: var(--color-text); text-transform: none; letter-spacing: 0; font-size: 0.9rem;"></p>
+
+        <p class="output-label">Ingredients</p>
+        <div class="ingredients">
+            <table>
+                <tbody id="ingredients-body"></tbody>
+            </table>
+        </div>
+
+        <p class="output-label">Process</p>
+        <div class="timeline">
+            <div class="step">
+                <div class="step-time">Day 1, evening</div>
+                <div class="step-title">1. Mix</div>
+                <div class="step-text">Combine flour, water, salt and yeast in a bowl. Stir until no dry flour is left and the mass is fully homogenised.</div>
+            </div>
+            <div class="step">
+                <div class="step-time">+ 15 minutes</div>
+                <div class="step-title">2. Rest</div>
+                <div class="step-text">Cover the bowl and wait 15 minutes so the flour fully hydrates.</div>
+            </div>
+            <div class="step">
+                <div class="step-time">After the rest</div>
+                <div class="step-title">3. Knead</div>
+                <div class="step-text">Knead until the windowpane test passes. The dough should stretch thin enough to see light through it without tearing.</div>
+            </div>
+            <div class="step">
+                <div class="step-time">Overnight</div>
+                <div class="step-title">4. Bulk ferment</div>
+                <div class="step-text">Leave the dough covered at room temperature overnight.</div>
+            </div>
+            <div class="step">
+                <div class="step-time">Day 2, 3 hours before baking</div>
+                <div class="step-title">5. Ball</div>
+                <div class="step-text">Divide the dough into individual balls, one per pizza. If you are early, refrigerate the balls until the 3 hour mark.</div>
+            </div>
+            <div class="step">
+                <div class="step-time">During the 3 hours</div>
+                <div class="step-title">6. Final proof</div>
+                <div class="step-text">Cover the balls with a wet kitchen towel and rewet the towel every hour so the surface stays soft.</div>
+            </div>
+            <div class="step">
+                <div class="step-time">After 3 hours</div>
+                <div class="step-title">7. Shape and bake</div>
+                <div class="step-text">Shape each ball into a pizza and bake.</div>
+            </div>
+        </div>
+
+        <details>
+            <summary>About this recipe</summary>
+            <p>Bakers' percentages relative to flour mass: 60% water, 2% salt. Pick one leavening: 0.05% dry yeast, 0.15% fresh yeast or 5% stiff sourdough starter.</p>
+            <p>Total dough = ball weight × number of pizzas. Flour is scaled so flour + water + salt match the chosen total. The leavening amount is small and is not subtracted from the total.</p>
+            <p>Adapted from <a href="https://github.com/hendricius/pizza-dough" target="_blank" style="color: var(--color-accent);">hendricius/pizza-dough</a>.</p>
+        </details>
+
+        <script>
+            const $ = (id) => document.getElementById(id);
+
+            const WATER_PCT = 0.60;
+            const SALT_PCT = 0.02;
+
+            function fmt(g) {
+                if (g < 1) return g.toFixed(2) + " g";
+                if (g < 10) return g.toFixed(1) + " g";
+                return Math.round(g) + " g";
+            }
+
+            function row(name, amount, pct, cls) {
+                return `<tr${cls ? ` class="${cls}"` : ""}><td class="name">${name}</td><td class="amount">${amount}</td><td class="pct">${pct}</td></tr>`;
+            }
+
+            function run() {
+                const mode = $("mode").value;
+                const weight = Math.max(50, +$("weight").value || 250);
+                $("count-label").style.display = mode === "pizzas" ? "" : "none";
+                $("flour-label").style.display = mode === "flour" ? "" : "none";
+
+                let flour, total, count;
+                if (mode === "pizzas") {
+                    count = Math.max(1, +$("count").value || 1);
+                    total = count * weight;
+                    flour = total / (1 + WATER_PCT + SALT_PCT);
+                } else {
+                    flour = Math.max(10, +$("flour-in").value || 2000);
+                    total = flour * (1 + WATER_PCT + SALT_PCT);
+                    count = total / weight;
+                }
+                const water = flour * WATER_PCT;
+                const salt = flour * SALT_PCT;
+
+                if (mode === "flour") {
+                    const whole = Math.floor(count);
+                    const leftover = total - whole * weight;
+                    let msg = `${fmt(flour)} of flour makes ${fmt(total)} of dough, enough for ${whole} pizzas of ${weight} g (${fmt(leftover)} dough left over).`;
+                    if (whole >= 1 && leftover > 0.5) {
+                        const evenWeight = total / whole;
+                        const bump = evenWeight - weight;
+                        msg += ` Increase ball size by ${fmt(bump)} (to ${fmt(evenWeight)}) for zero leftover.`;
+                    }
+                    $("result-summary").textContent = msg;
+                } else {
+                    $("result-summary").textContent =
+                        `${count} pizzas at ${weight} g each = ${fmt(total)} total dough.`;
+                }
+
+                const dryYeast = flour * 0.0005;
+                const freshYeast = flour * 0.0015;
+                const sourdough = flour * 0.05;
+
+                const html = [
+                    row("Flour", fmt(flour), "100%"),
+                    row("Water", fmt(water), "60%"),
+                    row("Salt", fmt(salt), "2%"),
+                    row("Dry yeast", fmt(dryYeast), "0.05%"),
+                    row("or Fresh yeast", fmt(freshYeast), "0.15%", "alt"),
+                    row("or Stiff sourdough", fmt(sourdough), "5%", "alt"),
+                    row("Total dough", fmt(total), "", "total"),
+                ].join("");
+
+                $("ingredients-body").innerHTML = html;
+            }
+
+            run();
+        </script>
+    </body>
+</html>

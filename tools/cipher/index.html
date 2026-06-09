@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="shortcut icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-title" content="Tools" />
+        <link rel="manifest" href="/site.webmanifest" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Cipher</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+        <style>
+            :root {
+                --color-bg: #fafafa;
+                --color-text: #2e3338;
+                --color-muted: #abb0b6;
+                --color-accent: #f29718;
+                --color-border: #d9d8d8;
+                --color-back-link: #abb0b6;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --color-bg: #0d1017;
+                    --color-text: #bfbdb6;
+                    --color-muted: #565b66;
+                    --color-accent: #e6b450;
+                    --color-border: #1e2430;
+                    --color-back-link: #565b66;
+                }
+            }
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body {
+                font-family: 'Inter', system-ui, sans-serif;
+                max-width: 42rem;
+                margin: 0 auto;
+                padding: 4rem 1.5rem;
+                background: var(--color-bg);
+                color: var(--color-text);
+                line-height: 1.625;
+            }
+            .back-link {
+                display: inline-block;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                color: var(--color-back-link);
+                text-decoration: none;
+                margin-bottom: 2rem;
+                transition: color 150ms;
+            }
+            .back-link:hover { color: var(--color-accent); }
+            h1 {
+                font-size: 2.25rem;
+                font-weight: 600;
+                letter-spacing: -0.025em;
+                margin-bottom: 2rem;
+            }
+            .row {
+                display: flex;
+                gap: 0.75rem;
+                margin-bottom: 1rem;
+                flex-wrap: wrap;
+                align-items: flex-end;
+            }
+            label {
+                display: flex;
+                flex-direction: column;
+                gap: 0.375rem;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                font-weight: 400;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--color-muted);
+            }
+            select, input[type="number"], input[type="text"] {
+                padding: 0.5rem 0.75rem;
+                border: 1px solid var(--color-border);
+                border-radius: 6px;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.875rem;
+                background: var(--color-bg);
+                color: var(--color-text);
+                outline: none;
+                transition: border-color 150ms;
+            }
+            input[type="number"] { width: 80px; text-align: center; }
+            select:focus, input:focus, textarea:focus { border-color: var(--color-muted); }
+            textarea {
+                width: 100%;
+                min-height: 100px;
+                padding: 0.75rem;
+                border: 1px solid var(--color-border);
+                border-radius: 6px;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.875rem;
+                background: var(--color-bg);
+                color: var(--color-text);
+                outline: none;
+                resize: vertical;
+                transition: border-color 150ms;
+                margin-bottom: 1rem;
+            }
+            .buttons {
+                display: flex;
+                gap: 0.5rem;
+                margin-bottom: 1.5rem;
+                flex-wrap: wrap;
+            }
+            button {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                padding: 0.5rem 0.875rem;
+                border: none;
+                border-radius: 6px;
+                background: #27272a;
+                color: #ffffff;
+                cursor: pointer;
+                transition: background-color 150ms;
+            }
+            button:hover { background: #3f3f46; }
+            button.secondary {
+                background: transparent;
+                color: var(--color-text);
+                border: 1px solid var(--color-border);
+            }
+            button.secondary:hover { border-color: var(--color-muted); }
+            .output-label {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--color-muted);
+                margin-bottom: 0.5rem;
+            }
+            #output {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 1rem;
+                padding: 1rem;
+                background: rgba(127,127,127,0.06);
+                border-radius: 6px;
+                word-break: break-all;
+                min-height: 3rem;
+                margin-bottom: 1rem;
+            }
+            .viz {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.875rem;
+                white-space: pre;
+                overflow-x: auto;
+                padding: 1rem;
+                background: rgba(127,127,127,0.06);
+                border-radius: 6px;
+                margin-bottom: 1rem;
+                line-height: 1.4;
+            }
+            details {
+                margin-bottom: 1.5rem;
+                border: 1px solid var(--color-border);
+                border-radius: 6px;
+                padding: 0.75rem 1rem;
+            }
+            summary {
+                cursor: pointer;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--color-muted);
+            }
+            details[open] summary { margin-bottom: 0.75rem; }
+            details p {
+                font-size: 0.875rem;
+                color: var(--color-text);
+                margin-bottom: 0.5rem;
+            }
+        </style>
+    </head>
+    <body>
+        <a href="/" class="back-link">← Tools</a>
+        <h1>Cipher</h1>
+
+        <div class="row">
+            <label>Method
+                <select id="method" onchange="run()">
+                    <option value="seigensha">SEIGENSHA</option>
+                </select>
+            </label>
+            <label>Mode
+                <select id="mode" onchange="run()">
+                    <option value="encrypt">Encrypt</option>
+                    <option value="decrypt">Decrypt</option>
+                </select>
+            </label>
+            <label id="widthLabel">Row width
+                <input type="number" id="width" value="3" min="2" max="20" oninput="run()" />
+            </label>
+            <label>Runs
+                <input type="number" id="runs" value="1" min="1" max="50" oninput="run()" />
+            </label>
+            <label>Key
+                <input type="text" id="key" value="" placeholder="optional" oninput="run()" />
+            </label>
+        </div>
+
+        <textarea id="input" placeholder="Enter text..." oninput="run()">MARCJULIAN</textarea>
+
+        <div class="buttons">
+            <button onclick="copyOut()">Copy output</button>
+            <button class="secondary" onclick="swapIO()">Swap ↑</button>
+            <button class="secondary" onclick="clearAll()">Clear</button>
+        </div>
+
+        <p class="output-label">Output</p>
+        <div id="output"></div>
+
+        <p class="output-label">Visualization</p>
+        <div id="viz" class="viz"></div>
+
+        <details>
+            <summary>About SEIGENSHA</summary>
+            <p><strong>Encrypt:</strong> arrange plaintext in a staircase (rows of width W, each row indented by one column). Read column by column to get an intermediate string. Arrange the intermediate in a fresh staircase the same way and read by columns again. The result is the ciphertext.</p>
+            <p><strong>Decrypt:</strong> reverse both passes. Fill a staircase column by column with the ciphertext, read row by row to recover the intermediate, then repeat to recover the plaintext.</p>
+            <p><strong>Runs &amp; key:</strong> when Runs &gt; 1, the permutation is iterated. With a key set, each round first applies a Vigenère shift (key letters A=0, B=1, …) before the staircase permutation. The round key is the base key rotated by the round index, so each round uses a different shift sequence. Decrypt must use the same W, Runs and key.</p>
+        </details>
+
+        <script>
+            const $ = (id) => document.getElementById(id);
+
+            // Build staircase: rows of width W, each row indented by row index.
+            // Returns 2D grid indexed by [row][absCol].
+            function buildStaircase(text, w) {
+                const rows = Math.ceil(text.length / w);
+                const grid = [];
+                for (let r = 0; r < rows; r++) {
+                    const row = [];
+                    for (let i = 0; i < w; i++) {
+                        const idx = r * w + i;
+                        if (idx >= text.length) break;
+                        row.push({ col: r + i, char: text[idx] });
+                    }
+                    grid.push(row);
+                }
+                return grid;
+            }
+
+            // Read grid column by column top→bottom, left→right.
+            function readByColumns(grid) {
+                const byCol = new Map();
+                let maxCol = 0;
+                for (let r = 0; r < grid.length; r++) {
+                    for (const cell of grid[r]) {
+                        if (!byCol.has(cell.col)) byCol.set(cell.col, []);
+                        byCol.get(cell.col).push({ row: r, char: cell.char });
+                        if (cell.col > maxCol) maxCol = cell.col;
+                    }
+                }
+                let out = "";
+                for (let c = 0; c <= maxCol; c++) {
+                    const col = byCol.get(c) || [];
+                    col.sort((a, b) => a.row - b.row);
+                    for (const x of col) out += x.char;
+                }
+                return out;
+            }
+
+            // Group input chars by (index mod w), preserving order within
+            // each group. Equivalent to reading down the columns of a
+            // non-indented w-wide grid filled left-to-right, top-to-bottom.
+            function stridePermute(text, w) {
+                let out = "";
+                for (let m = 0; m < w; m++) {
+                    for (let i = m; i < text.length; i += w) out += text[i];
+                }
+                return out;
+            }
+
+            function seigensha_encrypt(text, w) {
+                const rearranged = stridePermute(text, w);
+                const grid = buildStaircase(rearranged, w);
+                return readByColumns(grid);
+            }
+
+            // Single inverse pass: fill staircase column-by-column with cipher
+            // chars (matching encrypt read order) and read row by row.
+            function seigensha_decrypt_pass(cipher, w) {
+                const len = cipher.length;
+                const rows = Math.ceil(len / w);
+                // Determine how many chars exist in each absolute column.
+                // Original placement: char at original index k goes to
+                // (row = floor(k/w), col = row + (k mod w)).
+                // Build empty grid same shape as encrypt-time.
+                const grid = [];
+                for (let r = 0; r < rows; r++) {
+                    const row = [];
+                    const charsInRow = Math.min(w, len - r * w);
+                    for (let i = 0; i < charsInRow; i++) {
+                        row.push({ col: r + i, char: null });
+                    }
+                    grid.push(row);
+                }
+                // Collect (col, row, slot) order matching encrypt read order.
+                const slots = [];
+                let maxCol = 0;
+                for (let r = 0; r < grid.length; r++) {
+                    for (let i = 0; i < grid[r].length; i++) {
+                        const c = grid[r][i].col;
+                        slots.push({ col: c, row: r, i });
+                        if (c > maxCol) maxCol = c;
+                    }
+                }
+                slots.sort((a, b) => a.col - b.col || a.row - b.row);
+                for (let k = 0; k < slots.length; k++) {
+                    const s = slots[k];
+                    grid[s.row][s.i].char = cipher[k];
+                }
+                let out = "";
+                for (let r = 0; r < grid.length; r++) {
+                    for (const cell of grid[r]) out += cell.char;
+                }
+                return out;
+            }
+
+            function inverseStridePermute(text, w) {
+                const n = text.length;
+                const out = new Array(n);
+                let k = 0;
+                for (let m = 0; m < w; m++) {
+                    for (let i = m; i < n; i += w) out[i] = text[k++];
+                }
+                return out.join("");
+            }
+
+            function seigensha_decrypt(cipher, w) {
+                const rearranged = seigensha_decrypt_pass(cipher, w);
+                return inverseStridePermute(rearranged, w);
+            }
+
+            // Normalize key to A-Z only. Empty key disables mixing.
+            function normalizeKey(k) {
+                return (k || "").toUpperCase().replace(/[^A-Z]/g, "");
+            }
+
+            // Per-round key: rotate the base key left by `round` positions
+            // so each round uses a different shift sequence.
+            function roundKey(key, round) {
+                if (!key.length) return "";
+                const r = round % key.length;
+                return key.slice(r) + key.slice(0, r);
+            }
+
+            // Vigenère add: shift each A-Z char by the matching key char.
+            // Non-letters pass through unchanged.
+            function vigAdd(text, key, sign) {
+                if (!key.length) return text;
+                let out = "", ki = 0;
+                for (const ch of text) {
+                    const code = ch.charCodeAt(0);
+                    if (code >= 65 && code <= 90) {
+                        const shift = key.charCodeAt(ki % key.length) - 65;
+                        const v = (code - 65 + sign * shift + 26 * 26) % 26;
+                        out += String.fromCharCode(65 + v);
+                        ki++;
+                    } else if (code >= 97 && code <= 122) {
+                        const shift = key.charCodeAt(ki % key.length) - 65;
+                        const v = (code - 97 + sign * shift + 26 * 26) % 26;
+                        out += String.fromCharCode(97 + v);
+                        ki++;
+                    } else {
+                        out += ch;
+                    }
+                }
+                return out;
+            }
+
+            function staircaseViz(text, w) {
+                const grid = buildStaircase(text, w);
+                const lines = [];
+                for (const row of grid) {
+                    if (!row.length) continue;
+                    const startCol = row[0].col;
+                    let line = " ".repeat(startCol * 2);
+                    line += row.map(c => c.char).join(" ");
+                    lines.push(line);
+                }
+                return lines.join("\n");
+            }
+
+            function run() {
+                const method = $("method").value;
+                const mode = $("mode").value;
+                const w = Math.max(2, +$("width").value || 3);
+                const runs = Math.max(1, Math.min(50, +$("runs").value || 1));
+                const key = normalizeKey($("key").value);
+                const input = $("input").value;
+                if (method !== "seigensha") {
+                    $("output").textContent = "";
+                    $("viz").textContent = "";
+                    return;
+                }
+
+                let out = input;
+                const steps = [{ label: "input", text: input }];
+                if (mode === "encrypt") {
+                    for (let i = 0; i < runs; i++) {
+                        if (key.length) {
+                            out = vigAdd(out, roundKey(key, i), 1);
+                            steps.push({ label: "r" + (i+1) + " key+", text: out });
+                        }
+                        out = seigensha_encrypt(out, w);
+                        steps.push({ label: "r" + (i+1) + " perm", text: out });
+                    }
+                } else {
+                    for (let i = runs - 1; i >= 0; i--) {
+                        out = seigensha_decrypt(out, w);
+                        steps.push({ label: "r" + (i+1) + " inv-perm", text: out });
+                        if (key.length) {
+                            out = vigAdd(out, roundKey(key, i), -1);
+                            steps.push({ label: "r" + (i+1) + " key-", text: out });
+                        }
+                    }
+                }
+                $("output").textContent = out;
+
+                let viz = "";
+                if (runs === 1 && !key.length) {
+                    if (mode === "encrypt") {
+                        const rearranged = stridePermute(input, w);
+                        viz =
+                            "Step 1 — group chars by (index mod " + w + "):\n  " +
+                            rearranged +
+                            "\n\nStep 2 — place in staircase (rows of " + w + "):\n" +
+                            staircaseViz(rearranged, w) +
+                            "\n\nStep 3 — read by columns →  " + out;
+                    } else {
+                        const rearranged = seigensha_decrypt_pass(input, w);
+                        viz =
+                            "Step 1 — fill staircase column-by-column with ciphertext, read rows:\n" +
+                            staircaseViz(rearranged, w) +
+                            "\n→  " + rearranged +
+                            "\n\nStep 2 — inverse stride-permute →  " + out;
+                    }
+                } else {
+                    const label = mode === "encrypt" ? "encrypt" : "decrypt";
+                    const head = "Running " + label + " " + runs + "× (W=" + w +
+                        (key.length ? ", key=" + key : ", no key") + ")\n";
+                    const maxLabel = Math.max(...steps.map(s => s.label.length));
+                    const lines = [head];
+                    for (const s of steps) {
+                        lines.push(s.label.padEnd(maxLabel) + " →  " + s.text);
+                    }
+                    viz = lines.join("\n");
+                }
+                $("viz").textContent = viz;
+            }
+
+            function copyOut() {
+                navigator.clipboard.writeText($("output").textContent);
+            }
+            function swapIO() {
+                $("input").value = $("output").textContent;
+                $("mode").value = $("mode").value === "encrypt" ? "decrypt" : "encrypt";
+                run();
+            }
+            function clearAll() {
+                $("input").value = "";
+                run();
+            }
+
+            run();
+        </script>
+    </body>
+</html>
